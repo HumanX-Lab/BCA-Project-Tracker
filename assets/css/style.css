@@ -347,3 +347,13 @@ details>p{margin-top:6px}
 
 .sub-n{font-weight:500;letter-spacing:0;text-transform:none;margin-left:6px;opacity:.8}
 .sub-p{margin:-4px 0 12px;font-size:13.5px;color:var(--ink2)}
+
+/* ---------- video groups (collapsed by default) ---------- */
+#vidGroups{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.vgrp{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:0}
+.vgrp>summary{padding:13px 16px;align-items:center}
+.vgrp-t{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.vgrp-t b{font-size:15px;color:var(--ink)}
+.vgrp-n{font-size:12px;font-weight:600;color:var(--ink2);background:#eef2f6;border-radius:999px;padding:2px 9px}
+.vgrp-d{font-size:13px;color:var(--mute);flex-basis:100%}
+.vgrp>.vid-grid{padding:4px 16px 18px}

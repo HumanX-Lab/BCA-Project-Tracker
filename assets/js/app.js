@@ -274,13 +274,23 @@
   $('vidGroups').innerHTML = VG.map(function (g) {
     var ks = Object.keys(S.videos).filter(function (k) { return (S.videos[k].group || 'v6') === g[0]; });
     if (!ks.length) return '';
-    return '<h3 class="sub-h">' + esc(g[1]) + ' <span class="sub-n">' + ks.length + (ks.length > 1 ? ' videos' : ' video') + '</span></h3><p class="sub-p">' + esc(g[3]) + '</p><div class="vid-grid">' + ks.map(function (k) {
+    return '<details class="vgrp" id="vgrp-' + g[0] + '"><summary><span class="vgrp-t"><b>' + esc(g[1]) + '</b><span class="vgrp-n">' + ks.length + (ks.length > 1 ? ' videos' : ' video') + '</span><span class="vgrp-d">' + esc(g[3]) + '</span></span></summary><div class="vid-grid">' + ks.map(function (k) {
       var v = S.videos[k];
       return '<article class="vid" id="vid-' + k + '"><video controls preload="none" playsinline poster="' + v.poster + '"><source src="' + v.file + '" type="video/mp4"></video>' +
         '<div class="vid-b"><div class="vid-meta"><span class="tag">' + g[2] + '</span>' + v.relates.map(function (r) { return '<a class="tag sc" href="#ms-' + r + '" style="text-decoration:none">' + r + '</a>'; }).join('') + '<span>' + v.length + ' · ' + fmt(v.date, true) + '</span></div>' +
         '<details><summary><h3>' + esc(v.title) + '</h3></summary><p>' + esc(v.text) + '</p></details></div></article>';
-    }).join('') + '</div>';
+    }).join('') + '</div></details>';
   }).join('');
+  /* a link to one video (for example from a milestone card) opens its group first */
+  function openVid() {
+    var m = /^#vid-/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (!m) return;
+    var d = m.closest('details.vgrp'); if (d && !d.open) d.open = true;
+    m.scrollIntoView({ block: 'center' });
+  }
+  window.addEventListener('hashchange', openVid);
+  document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#vid-"]'); if (a) setTimeout(openVid, 0); });
+  openVid();
 
   /* ---------- software ---------- */
   var ICON = [
