@@ -382,6 +382,39 @@
     [].forEach.call(box.querySelectorAll('details'), function (d) { d.open = on; });
   });
 
+  /* ---------- abbreviations: list + hover explanation ---------- */
+  var GL = S.glossary || [];
+  $('glossN').textContent = GL.length + ' terms';
+  $('glossList').innerHTML = GL.map(function (g) { return '<div><dt>' + esc(g.a) + '</dt><dd><b>' + esc(g.f) + '.</b> ' + esc(g.d) + '</dd></div>'; }).join('');
+  var GT = GL.filter(function (g) { return !/ to /.test(g.a); }).sort(function (x, y) { return y.a.length - x.a.length; });
+  var GMAP = {}; GT.forEach(function (g) { GMAP[g.a.toLowerCase()] = g; });
+  var GCASE = { host: 1, flex: 1, 'e-stop': 1 };   /* these also match with another first-letter case */
+  var GRE = new RegExp('(^|[^A-Za-z0-9])(' + GT.map(function (g) { return g.a.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&'); }).join('|') + ')(?![A-Za-z0-9])', 'gi');
+  function abbrize(root) {
+    if (!root || root.nodeType !== 1 || root.closest('abbr,script,style,textarea,input,video,svg,#gloss,#nav,.brand')) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+    while ((n = w.nextNode())) { if (n.nodeValue.length > 1 && !n.parentNode.closest('abbr,script,style,textarea,input,svg,.iso-plate-corners,#gloss,#nav,.brand,h1')) list.push(n); }
+    list.forEach(function (t) {
+      var txt = t.nodeValue, last = 0, m, frag = null; GRE.lastIndex = 0;
+      while ((m = GRE.exec(txt))) {
+        var word = m[2], g = GMAP[word.toLowerCase()];
+        if (!g || (word !== g.a && !GCASE[g.a.toLowerCase()])) continue;
+        frag = frag || document.createDocumentFragment();
+        var at = m.index + m[1].length;
+        frag.appendChild(document.createTextNode(txt.slice(last, at)));
+        var ab = document.createElement('abbr'); ab.title = g.f + ': ' + g.d; ab.textContent = word; ab.tabIndex = -1;
+        frag.appendChild(ab); last = at + word.length;
+      }
+      if (frag) { frag.appendChild(document.createTextNode(txt.slice(last))); t.parentNode.replaceChild(frag, t); }
+    });
+  }
+  abbrize(document.querySelector('main') || document.body);
+  if ('MutationObserver' in window) {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (nd) { if (nd.nodeType === 1 && nd.tagName !== 'ABBR') abbrize(nd); }); });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
   /* ---------- nav highlight ---------- */
   var links = [].slice.call(document.querySelectorAll('#nav a'));
   if ('IntersectionObserver' in window) {

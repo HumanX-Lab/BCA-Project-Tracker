@@ -111,6 +111,68 @@ window.BCA_SITE = {
     ],
   },
 
+  // How the devices talk to each other (Software section). One entry per link from the host.
+  // status: 'vendor' = standard interface of the purchased device; 'ours' = we build it; 'tbc' = to be confirmed.
+  comm: {
+    intro: 'Devices never talk to each other directly. Every device has one link to the host, and the host is the only one that gives commands. This is what lets the host check each step before the next device moves.',
+    rule: [
+      { t: 'Command', d: 'The host sends one command with an identity number, for example "open the outer door".' },
+      { t: 'Accepted', d: 'The device answers that it received the command and has started.' },
+      { t: 'Status', d: 'While it works, the device reports its state. The host also reads its own sensors (cameras, force).' },
+      { t: 'Done or error', d: 'The device reports the end result. No answer within the time limit counts as an error.' },
+      { t: 'Check', d: 'The host runs the QC for that step. Only after a pass does it send the next command. On an error or a failed check it goes to HOLD.' },
+    ],
+    links: [
+      { id: 'aod', name: 'AOD (outer-door actuator)', status: 'ours', link: 'Serial line over USB to the AOD microcontroller (planned)',
+        sends: 'Open to an angle, hold, close, stop.', answers: 'Door angle from the encoder, moving / open / closed, fault.',
+        fail: 'No answer or wrong angle: the arm is not allowed to enter the incubator.', say: ['Host: open the outer door', 'AOD: door open, angle measured'] },
+      { id: 'arm', name: 'Robot arm, gripper and force sensor', status: 'vendor', link: 'Ethernet (TCP/IP) to the arm control box, through the vendor SDK. The gripper and the force/torque sensor are wired to the arm and are read through the same link.',
+        sends: 'Move along a checked route, open or close the gripper, stop.', answers: 'Joint positions, gripper width and object-detected flag, force and torque at the wrist, error codes.',
+        fail: 'Arm error or unexpected force: motion stops at once and the host goes to HOLD. The e-stop works without the host.', say: ['Host: pick the plate from the shelf', 'Arm: done, plate held, force normal'] },
+      { id: 'cam', name: 'Cameras and tags', status: 'vendor', link: 'USB to the host: one camera on the wrist, one fixed camera',
+        sends: 'Start and stop the image stream.', answers: 'Images with a time stamp. The host computes where the plate, lid and doors are from the tags.',
+        fail: 'Image too old or tags not visible: the result is "not verified" and the step does not continue.', say: ['Cameras: images of plate and lid', 'Host: plate position checked'] },
+      { id: 'flex', name: 'Opentrons Flex', status: 'vendor', link: 'Network (Ethernet) to the Flex, through its HTTP API',
+        sends: 'Load our protocol script, start a run, pause, stop.', answers: 'Run state (idle, running, finished, failed), the current step, door state, errors.',
+        fail: 'Run failed or no status: the host goes to HOLD and the arm stays out of the Flex.', say: ['Host: run the rinse step', 'Flex: running ... finished'] },
+      { id: 'imager', name: 'Cell imager', status: 'tbc', link: 'To be confirmed with the imager model (decision in milestone M2)',
+        sends: 'Open and close the tray, read the plate.', answers: 'Ready, busy, images and the measured value (for example confluence).',
+        fail: 'No image or an invalid result: the biologist review is asked for; the protocol does not continue on its own.', say: ['Host: image the plate', 'Imager: images and confluence value'] },
+    ],
+    notes: [
+      { t: 'The incubator has no data link', d: 'Its outer door is moved by the AOD and its inner door by the arm. Door state comes from the AOD encoder and the cameras.' },
+      { t: 'Same messages in simulation and on real devices', d: 'Each device has one adapter in the host with the same four actions: connect, command, status, error. The V6 simulation and the real devices use the same adapters, so a protocol tested in simulation runs unchanged on hardware.' },
+      { t: 'What is still open', d: 'The exact cables, addresses and the imager interface are fixed in the device interface map during stage 1.' },
+    ],
+  },
+
+  // Abbreviations. a = short form as written on the page, f = full words, d = one plain sentence.
+  // Every place the short form appears on the page gets a dotted underline and shows f + d on hover.
+  glossary: [
+    { a: 'BCA', f: 'Biology Culture Automation', d: 'This project: a workcell that cultures and passages cells automatically.' },
+    { a: 'AOD', f: 'Actuator Open Door', d: 'The motor unit we build to open, hold and close the incubator outer door on command.' },
+    { a: 'QC', f: 'Quality check', d: 'A measurement taken after a step to confirm that the step really worked.' },
+    { a: 'GATE', f: 'Gate check', d: 'A check that must pass before the next step is allowed to start.' },
+    { a: 'HOLD', f: 'Safe stop', d: 'The system stops in a safe state and waits for a person to decide.' },
+    { a: 'Host', f: 'Host PC and its software', d: 'The one computer that reads the protocol, commands every device and checks every step.' },
+    { a: 'Flex', f: 'Opentrons Flex', d: 'The liquid-handling robot that removes and adds liquid in the wells.' },
+    { a: 'PRD', f: 'Product requirements document', d: 'The list of target numbers the system must reach, for example door angle and placement tolerance.' },
+    { a: 'EHS', f: 'Environmental Health and Safety', d: 'The campus safety office that approves the safety plan and the incubator modification.' },
+    { a: 'BOM', f: 'Bill of materials', d: 'The list of parts to buy or build.' },
+    { a: 'e-stop', f: 'Emergency stop', d: 'The red button that cuts robot motion immediately.' },
+    { a: 'TCP', f: 'Tool centre point', d: 'The exact point at the gripper that the robot positions. It is calibrated once after mounting.' },
+    { a: 'API', f: 'Application programming interface', d: 'The way one program sends commands to a device or to another program.' },
+    { a: 'SDK', f: 'Software development kit', d: 'The vendor library used to control the arm from our software.' },
+    { a: 'SOP', f: 'Standard operating procedure', d: 'A validated step-by-step instruction for people in the lab.' },
+    { a: 'PI', f: 'Principal investigator', d: 'The head of the lab.' },
+    { a: 'HEK293T', f: 'HEK293T cell line', d: 'The human cell line used in the first culture protocol.' },
+    { a: 'V6', f: 'Simulation version 6', d: 'The current simulation, which runs the whole protocol with all devices together.' },
+    { a: 'V6 r1', f: 'V6 revision 1', d: 'The next update of the V6 simulation, which closes the listed gaps.' },
+    { a: 'D1 to D20', f: 'Stage 1 working days', d: 'Working days counted from the day purchasing starts.' },
+    { a: 'A1 to A40', f: 'Stage 2 and 3 working days', d: 'Working days counted from the day the arm arrives.' },
+    { a: 'M1 to M16', f: 'Milestones', d: 'The sixteen checkpoints of the plan. M1.1, M1.2 and so on are the tasks inside a milestone.' },
+  ],
+
   // Simulation videos (V6). These are development runs in simulation, not hardware and not acceptance evidence.
   videos: {
     walk: { group: 'ideal', file: 'media/bca_workflow_walkthrough_v5_1.mp4', poster: 'assets/img/poster_walkthrough.jpg', length: '8 min 43 s', date: '2026-11-16',
