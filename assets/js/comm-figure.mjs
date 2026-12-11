@@ -252,6 +252,12 @@ function build() {
   document.getElementById('commRule').innerHTML = C.rule.map((r) => `<li><b>${esc(r.t)}.</b> ${esc(r.d)}</li>`).join('');
   document.getElementById('commNotes').innerHTML = C.notes.map((r) => `<li><b>${esc(r.t)}.</b> ${esc(r.d)}</li>`).join('');
   document.getElementById('commNotesN').textContent = C.notes.length + ' notes';
+  const cmds = C.commands || [];
+  document.getElementById('commCmdN').textContent = cmds.length + ' commands';
+  document.getElementById('commCmdBody').innerHTML =
+    '<table><thead><tr><th>You say to Claude, for example</th><th>Claude calls</th><th>What the host does</th></tr></thead><tbody>' +
+    cmds.map((c) => `<tr><td>“${esc(c.say)}”</td><td><code>${esc(c.tool)}</code></td><td>${esc(c.does)}</td></tr>`).join('') + '</tbody></table>' +
+    '<ul>' + (C.commandRules || []).map((r) => `<li>${esc(r)}</li>`).join('') + '</ul>';
   const detail = document.getElementById('commDetail');
   const readout = box.querySelector('[data-readout]');
   const stage = box.querySelector('.comm-stage');

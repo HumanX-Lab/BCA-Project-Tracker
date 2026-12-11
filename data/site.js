@@ -115,6 +115,19 @@ window.BCA_SITE = {
   // status: 'vendor' = standard interface of the purchased device; 'ours' = we build it; 'tbc' = to be confirmed.
   comm: {
     intro: 'A person can give the work in plain words to Claude. Claude asks the host through an MCP server, and the host is the only one that commands the devices. Devices never talk to each other directly: every device has one link to the host. This is what lets the host check each step before the next device moves.',
+    // Commands through Claude. tool = the name of the tool on the V6 simulation MCP server.
+    commands: [
+      { say: 'Run the passage protocol', tool: 'v6_start_protocol', does: 'The host checks the protocol file and the current state, then starts the run and returns a task number. It refuses, with the reason, if something is missing or if another run is active.' },
+      { say: 'How is it going?', tool: 'v6_status', does: 'The host reports the current protocol step, the system state, the last event and how long each door has been open.' },
+      { say: 'Stop', tool: 'v6_stop', does: 'The host stops the run in a controlled way and records the reason given.' },
+      { say: 'What was the result?', tool: 'v6_result', does: 'The host returns the final summary: which steps ran and the result of every check.' },
+    ],
+    commandRules: [
+      'One run at a time: a second start is refused while a run is active.',
+      'Every request carries an identity number that can be used only once, so a request cannot be replayed by mistake.',
+      'Every request and every answer is written to the run record.',
+      'Claude can only use these four commands. Moving one device directly is not offered.',
+    ],
     rule: [
       { t: 'Command', d: 'The host sends one command with an identity number, for example "open the outer door".' },
       { t: 'Accepted', d: 'The device answers that it received the command and has started.' },
@@ -125,10 +138,10 @@ window.BCA_SITE = {
     links: [
       { id: 'claude', name: 'Claude and the MCP server', status: 'sim', lab: ['Claude asks', 'Host answers', 'Limits'],
         link: 'A person types the request to Claude. Claude calls a fixed list of tools on the MCP server, and the MCP server passes each call to the host. The chain is: person, Claude, MCP server, host, devices.',
-        sends: 'Run a protocol or one task (for example "move plate 1 to the imager"), read the status, read the check record, stop.',
+        sends: 'Four commands: start a protocol run (the whole protocol or a part of it), read the status, stop, read the result.',
         answers: 'Accepted or refused with the reason, progress, the result of every check, and HOLD with what needs a person.',
         fail: 'Claude cannot command a device directly and cannot skip or change a check. The host refuses a request that is not allowed in the current state. If Claude or the MCP server stops, the host keeps the system in a safe state.',
-        say: ['You to Claude: "move plate 1 to the imager"', 'Host: accepted, task running, checks reported'] },
+        say: ['You to Claude: "run the imaging steps for plate 1"', 'Host: accepted, task running, checks reported'] },
       { id: 'aod', name: 'AOD (outer-door actuator)', status: 'ours', link: 'Serial line over USB to the AOD microcontroller (planned)',
         sends: 'Open to an angle, hold, close, stop.', answers: 'Door angle from the encoder, moving / open / closed, fault.',
         fail: 'No answer or wrong angle: the arm is not allowed to enter the incubator.', say: ['Host: open the outer door', 'AOD: door open, angle measured'] },

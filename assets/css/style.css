@@ -372,7 +372,7 @@ abbr[title]{text-decoration:underline dotted;text-decoration-color:currentColor;
 .gloss dd b{color:var(--ink);font-weight:600}
 
 /* ---------- how the devices talk (isometric figure, Anatomy kit) ---------- */
-.comm{margin-top:34px}
+.comm{margin-top:22px}
 .comm-h{font-size:19px;color:var(--ink);margin-bottom:6px}
 .comm-p{color:var(--ink2);font-size:14.5px;max-width:860px}
 .comm-iso{margin-top:14px;--anatomy-page:#0d1b2e;--anatomy-card:#0f2038;--anatomy-paper:#0f2038;--anatomy-face:#1b3354;--anatomy-top:#17304f;
@@ -422,3 +422,15 @@ abbr[title]{text-decoration:underline dotted;text-decoration-color:currentColor;
 .comm-key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--mute);margin-top:8px}
 .comm-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#2bb5a8}
 .comm-key i.k2{background:#e0a92e}
+
+.comm>summary{padding:14px 16px}
+.comm-in{padding:0 16px 16px}
+.comm-in .comm-p{margin-top:0}
+.comm-cmd{padding:0 16px 14px;overflow-x:auto}
+.comm-cmd table{width:100%;border-collapse:collapse;font-size:13.5px}
+.comm-cmd th{text-align:left;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+.comm-cmd td{padding:8px 10px 8px 0;border-bottom:1px solid #edf1f5;color:var(--ink2);vertical-align:top}
+.comm-cmd td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+.comm-cmd code{font:12.5px ui-monospace,Menlo,monospace;background:#eef2f6;border-radius:5px;padding:2px 6px;color:var(--ink);white-space:nowrap}
+.comm-cmd ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2)}
+.comm-cmd li{padding:2px 0}
