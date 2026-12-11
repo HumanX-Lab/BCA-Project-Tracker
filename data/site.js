@@ -125,6 +125,14 @@ window.BCA_SITE = {
       title: 'Plate from the nest to the imager',
       text: 'The arm carries a plate from the nest outside the incubator to the imager nest and returns to park. The sequence completed. It is not counted as a pass, because some checks did not have enough evidence.',
       relates: ['M12'] },
+    s08c: { file: 'media/v6_s08c_plate_to_imager_later_step.mp4', poster: 'assets/img/poster_s08c.jpg', length: '3 min 44 s', date: '2026-12-10',
+      title: 'Plate to the imager, later protocol step',
+      text: 'The same move from the nest to the imager, at a later step of the protocol (rows 91 to 95). The sequence completed and the arm returned to park. It is not counted as a pass, because some checks did not have enough evidence.',
+      relates: ['M12'] },
+    s02c: { file: 'media/v6_s02c_plate_to_imager_stopped.mp4', poster: 'assets/img/poster_s02c.jpg', length: '3 min 36 s', date: '2026-12-10',
+      title: 'Plate to the imager, run stopped by a check',
+      text: 'The same move at an early step of the protocol (rows 9 to 12). The arm picked, carried and placed the plate, and these passed their concept checks. The run then stopped because two measurement checks could not be decided. The handling of these checks was corrected afterwards; this run was not repeated.',
+      relates: ['M12'] },
   },
 
   // Open items that need a decision or a confirmation.

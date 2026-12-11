@@ -158,7 +158,7 @@ a{color:inherit}
 .steps li.on::before{background:var(--accent);color:#fff}
 
 /* videos */
-.vid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
 .vid{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .vid video{width:100%;aspect-ratio:16/9;background:#0b1522;display:block}
 .vid-b{padding:14px 18px 18px;display:flex;flex-direction:column;gap:8px}
