@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BCA Project Tracker</title>
+<meta name="description" content="Plan, timeline, parts, milestones, simulation videos and documents for the BCA workcell.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#overview"><span class="mark">BCA</span><span>Workcell project</span></a>
+    <nav id="nav" aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#status">Status</a>
+      <a href="#goal">Goal</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#milestones">Milestones</a>
+      <a href="#workcell">Workcell</a>
+      <a href="#simulation">Simulation</a>
+      <a href="#software">Software</a>
+      <a href="#documents">Documents</a>
+      <a href="#ask">Ask</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="overview" class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <p class="eyebrow">Handoff plan, timeline <span id="planVersion"></span></p>
+      <h1>BCA Project Tracker</h1>
+      <p class="lead" id="subtitle"></p>
+      <div class="stats" id="stats"></div>
+      <p class="fine">Handoff means: the system follows the protocol with QC/GATE on empty plates and cell-free liquid. Live-cell culture performance is outside this handoff. The plan counts working days, not dates, because the arrival dates of the arm and the Flex are not confirmed.</p>
+    </div>
+    <figure class="hero-fig">
+      <img src="assets/img/workcell_concept.jpg" alt="Concept image of the workcell: incubator, robot arm, Opentrons Flex, cell imager and host PC on one bench">
+      <figcaption>Concept image. Illustration only, not the final layout.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="wrap phases" aria-label="Phases" id="phases"></section>
+
+<section id="status" class="wrap block">
+  <div class="head">
+    <h2>Current status <span id="overall"></span></h2>
+    <p id="statusLine"></p>
+  </div>
+  <div class="strip" id="msStrip"></div>
+  <div class="st-tiles" id="stTiles"></div>
+  <div class="st-cols">
+    <div><h3 class="sub-h">Latest updates</h3><div id="updates"></div></div>
+    <div><h3 class="sub-h">Behind the plan</h3><div id="behindList"></div>
+      <h3 class="sub-h">Blocked and at risk</h3><div id="blockedList"></div>
+      <h3 class="sub-h">Partially done</h3><div id="partialList"></div></div>
+  </div>
+</section>
+
+<section id="goal" class="wrap block" style="padding-top:0">
+  <div class="head">
+    <h2>Goal and requirements</h2>
+    <p>The project goal and the requirements of each module, with numbers and acceptance criteria.</p>
+  </div>
+  <div class="tbd"><b>TBD</b><span>To be updated soon.</span></div>
+</section>
+
+<section id="timeline" class="wrap block" style="padding-top:0">
+  <div class="head">
+    <h2>Timeline</h2>
+    <p>Stage, then milestone (M1, M2, ...), then task (M1.1, M1.2, ...). <b>D</b> days are working days from the start of purchasing. <b>A</b> days are working days from the arrival of the arm. Each column is five working days. Select a row to open or close it.</p>
+  </div>
+  <div class="tl-bar" id="tlBar">
+    <button type="button" class="chip" data-v="0">Stages only</button>
+    <button type="button" class="chip" data-v="1">Milestones</button>
+    <button type="button" class="chip" data-v="2">Everything</button>
+    <label><input type="checkbox" id="tlDone"> Show "done when"</label>
+  </div>
+  <div class="gantt-scroll"><table class="tlt" id="tlTable"></table></div>
+  <p class="legend">
+    <span><i class="lg bar"></i> scheduled window (not staff effort)</span>
+    <span><i class="lg dia">&#9670;</i> milestone reached</span>
+    <span>&#9671; decision</span>
+    <span><i class="lg hol"></i> waiting, no task</span>
+    <span>&hellip; wait for the arm, length unknown</span>
+    <span>Schedule: real day counter against the planned end day of each row</span>
+  </p>
+</section>
+
+<section id="milestones" class="band">
+  <div class="wrap block">
+    <div class="head">
+      <h2>Milestones</h2>
+      <p>What each milestone looks like when it is reached, in the order they are reached. A simulation preview is linked where one exists.</p>
+    </div>
+    <div class="xall"><button type="button" class="chip" data-all="1">Expand all</button><button type="button" class="chip" data-all="0">Collapse all</button></div>
+    <div class="ms-grid" id="msGrid"></div>
+  </div>
+</section>
+
+<section id="workcell" class="wrap block">
+  <div class="head">
+    <h2>Workcell and parts</h2>
+    <p>The parts of the BCA workcell, what each one does and where it stands. Select a part on the image or in the list.</p>
+  </div>
+  <div class="cell">
+    <div class="cell-fig">
+      <div class="spots" id="spots">
+        <img src="assets/img/workcell_concept.jpg" alt="Workcell concept image with selectable parts">
+      </div>
+      <div class="part-detail" id="partDetail" aria-live="polite"></div>
+    </div>
+    <ul class="parts" id="partsList"></ul>
+  </div>
+
+  <div class="route">
+    <div class="route-head">
+      <h3>How one plate moves through the workcell</h3>
+      <button type="button" id="conceptToggle" class="btn">Pause</button>
+    </div>
+    <div class="concept">
+      <video id="conceptVid" muted loop playsinline preload="metadata" controls poster="assets/img/poster_concept.jpg" src="media/bca_concept_v12.mp4"></video>
+      <ol class="chapters" id="conceptChapters">
+        <li><button type="button" data-t="0"><b>Prepare</b><span>Identify the sample, check resources, authorize the run.</span></button></li>
+        <li><button type="button" data-t="12"><b>Recover</b><span>Thaw and recover the cells.</span></button></li>
+        <li><button type="button" data-t="40"><b>Count &amp; seed</b><span>Take a QC aliquot, count, and seed the culture.</span></button></li>
+        <li><button type="button" data-t="62"><b>Culture &amp; care</b><span>Incubate, feed and check the culture.</span></button></li>
+        <li><button type="button" data-t="82"><b>Plan passage</b><span>Decide the passage and prepare the assay route.</span></button></li>
+        <li><button type="button" data-t="118"><b>Renew culture</b><span>Seed the next culture vessel and return it to the incubator.</span></button></li>
+        <li><button type="button" data-t="162"><b>Run assay</b><span>Optional branch: service an ongoing assay.</span></button></li>
+        <li><button type="button" data-t="226"><b>Review</b><span>Review the records of the run.</span></button></li>
+      </ol>
+    </div>
+    <p class="fine">Concept animation (v12), 4 min 04 s, no sound. Selected operations are shown and playback time is not process time. Interfaces and biological methods remain to be qualified.</p>
+  </div>
+</section>
+
+<section id="simulation" class="band">
+  <div class="wrap block">
+    <div class="head">
+      <h2>Simulation (V6)</h2>
+      <p>Recorded in simulation with the same software stack that will drive the real arm. These are development runs: they are not hardware results and not acceptance evidence.</p>
+    </div>
+    <div class="xall"><button type="button" class="chip" data-all="1">Expand all</button><button type="button" class="chip" data-all="0">Collapse all</button></div>
+    <div class="sim-cols" id="simCols"></div>
+    <h3 class="sub-h">Videos</h3>
+    <div class="vid-grid" id="vidGrid"></div>
+  </div>
+</section>
+
+<section id="software" class="wrap block">
+  <div class="head">
+    <h2>What the software does</h2>
+    <p>The software is the control brain of the workcell: it reads the protocol, commands each device, checks the result of every step and stops safely when something is wrong.</p>
+  </div>
+  <div class="xall"><button type="button" class="chip" data-all="1">Expand all</button><button type="button" class="chip" data-all="0">Collapse all</button></div>
+  <div class="sw-grid" id="swGrid"></div>
+  <p class="note-box"><b>Not done by the software.</b> It does not replace hardware safety (the e-stop and the arm force limits stay independent), does not judge biology (for example cell quality), and does not repair hardware faults.</p>
+</section>
+
+<section id="documents" class="wrap block">
+  <div class="head">
+    <h2>Documents</h2>
+    <p>Current documents for review.</p>
+  </div>
+  <ul class="docs" id="docs"></ul>
+</section>
+<section id="ask" class="band">
+  <div class="wrap ask-box">
+    <div class="ask-row">
+      <h2>Ask the tracker</h2>
+      <form class="ask-form" id="askForm">
+        <input type="search" id="askQ" placeholder="Ask in plain words, for example: when is the AOD qualified?" aria-label="Your question" autocomplete="off">
+        <button type="submit" class="btn-ask">Ask</button>
+      </form>
+    </div>
+    <div class="ask-ex" id="askEx"></div>
+    <div id="askOut" aria-live="polite"></div>
+    <p class="ask-fine">Answers come only from this page: timeline rows, status, updates, parts and simulation notes. Each answer shows its status and source.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p id="footLine"></p>
+    <p>Day counts are estimates. D days count from the start of purchasing, A days from the arrival of the arm.</p>
+  </div>
+</footer>
+
+<script src="data/plan.js"></script>
+<script src="data/timeline.js"></script>
+<script src="data/site.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+// HAND-EDITED project data. This is the file to update as the project moves.
+// Dates and task text come from data/plan.js (generated from the plan source).
+window.BCA_SITE = {
+  title: 'BCA workcell',
+  subtitle: 'Automated cell-culture workcell: robot arm, incubator, Opentrons Flex, cell imager and one host that checks every step.',
+  updated: '2026-12-10',
+
+  // Real calendar dates of the two day counters. null = not started yet.
+  // d1 = first day of purchasing (day D1). a1 = day the arm arrived (day A1). daysOff = working days not counted (holidays), 'YYYY-MM-DD'.
+  clock: { d1: null, a1: null, daysOff: [] },
+
+  // Task / milestone status. Keys are timeline IDs (M6, M6.2 ...).
+  // state: 'planned' | 'active' | 'partial' | 'done' | 'risk' | 'blocked'.  Anything not listed is shown as 'planned'.
+  // note: one short line (what is left, or what it is waiting for).  date: day the state was set.
+  // A milestone with no entry takes its state from its tasks (all done = done).
+  status: {
+    // 'M1.2': { state: 'done', date: '2026-12-14' },
+    // 'M4.1': { state: 'partial', note: 'Bracket printed, design not frozen', date: '2026-12-15' },
+    // 'M3.1': { state: 'blocked', note: 'Waiting for the EHS form', date: '2026-12-15' },
+  },
+
+  // Daily updates, newest first. type: 'done' | 'partial' | 'active' | 'blocked' | 'risk' | 'news'.  id is optional.
+  updates: [
+    { date: '2026-12-10', items: [
+      { type: 'news', text: 'Timeline v9 is on the tracker: three stages, twelve weeks, counted in working days.' },
+    ] },
+  ],
+
+  // What each milestone will look like when it is reached. video = key in videos below (simulation preview).
+  milestones: {
+    M6: { looks: 'The host opens, holds and closes the real incubator outer door. Door state is read from a sensor, and the door still seals.' },
+    M7: { looks: 'The full BCA protocol runs on the V6 simulation through every check. It is a first release; stage 3 improves it on the real hardware.', video: 's01' },
+    M8: { looks: 'Table, base plate, camera brackets and tags are in place, and the readiness review is passed by deliverables.' },
+    M9: { looks: 'The arm is mounted, the e-stop works, the arm is calibrated and every station is taught.' },
+    M10: { looks: 'The real arm picks a plate from one open station and places it on another, repeatedly, then rocks a liquid-filled plate without spilling.', video: 's05' },
+    M11: { looks: 'AOD opens the outer door, the arm opens the inner door, puts a plate on the shelf and takes it back.', video: 's01' },
+    M12: { looks: 'The Flex runs our protocol from the host, the imager is driven from the host, and the arm moves a plate between incubator, Flex and imager, one leg at a time.', video: 's06c' },
+    M16: { looks: 'A lab member runs the protocol from the guide on empty plates and cell-free liquid. The system follows the protocol with QC/GATE.' },
+  },
+
+  // Workcell parts. state: 'in-lab' | 'to-order' | 'to-build' | 'in-progress' | 'to-confirm'
+  // spot = position on the concept image, in percent (x from left, y from top).
+  parts: [
+    { id: 'arm', name: 'Robot arm and gripper', state: 'to-order', spot: [38, 52],
+      role: 'Moves plates between stations, opens the incubator inner door and the Flex door, rocks plates.',
+      detail: 'UFACTORY xArm 7 with control box, 6-axis force/torque sensor, Robotiq 2F-140 gripper with custom fingers.',
+      plan: 'Ordered on day D1 (M1). Stage 2 starts the day it arrives (A1): set up and calibrated in the first week (M9).' },
+    { id: 'incubator', name: 'Incubator', state: 'in-lab', spot: [23, 38],
+      role: 'Holds the plates between protocol steps.',
+      detail: 'Existing lab incubator with an outer door and an inner glass door.',
+      plan: 'Incubator-modification request submitted with the safety plan in week 1 (M3).' },
+    { id: 'aod', name: 'AOD: outer-door actuator', state: 'to-build', spot: [33, 22],
+      role: 'Opens, holds and closes the incubator outer door on host command.',
+      detail: 'Feedback linear actuator on an aluminium frame, motor controller, absolute encoder for the door angle, microcontroller.',
+      plan: 'Parts ordered on day D1 and prepared in week 1 (M4). Built and qualified on the incubator in weeks 2 and 3 (M6, day D15).' },
+    { id: 'flex', name: 'Opentrons Flex', state: 'to-order', spot: [57, 50],
+      role: 'Does the liquid steps: remove medium, wash, add reagent, mix.',
+      detail: 'Liquid handler with its own protocol script, labware definitions and deck map. The host starts the recipe and reads status.',
+      plan: 'Arrival date to be confirmed. Needed by day A16: programmed and integrated in weeks 4 and 5 of stage 2 (M12).' },
+    { id: 'imager', name: 'Cell imager', state: 'to-order', spot: [12, 72],
+      role: 'Takes the images used for QC (for example confluence and detachment).',
+      detail: 'Plate imager loaded by the arm. The model and its remote-control interface are to be confirmed.',
+      plan: 'Model and interface decided in week 1 (M2). Expected to be plug and play; needed by day A23 (M12).' },
+    { id: 'host', name: 'Host PC and software', state: 'in-progress', spot: [86, 38],
+      role: 'Reads the protocol, commands each device, checks every step and stops safely on a fault.',
+      detail: 'Coordinator, protocol sequencer, state and custody ledger, GATE/QC, one adapter per device. Reuses the V6 simulation stack.',
+      plan: 'Software V1 released on the V6 simulation at the end of stage 1 (M7, day D20). Software V2 at the start of stage 3 (M13).' },
+    { id: 'vision', name: 'Cameras and tags', state: 'to-order', spot: null,
+      role: 'Measure where the plate, lid and doors are before and after each step.',
+      detail: 'Wrist depth camera, fixed global-shutter camera on a post, printed fiducial tags on stations and fixtures.',
+      plan: 'Ordered with the arm. Brackets and tags installed in week 4 of stage 1 (M8).' },
+    { id: 'fixtures', name: 'Nests, fingers and mounts', state: 'to-build', spot: null,
+      role: 'Hold plates repeatably at each station and let the gripper hold a plate without deforming it.',
+      detail: '3D-printed plate nests, gripper fingers, tag and camera mounts, taken from the simulation CAD.',
+      plan: 'Designed and printed in week 1 (M5).' },
+    { id: 'site', name: 'Table and base plate', state: 'to-build', spot: null,
+      role: 'Rigid mounting for the arm and fixed positions for every station.',
+      detail: 'Table, robot base plate, e-stop, power and network.',
+      plan: 'Built in week 4 of stage 1. Site ready for the arm on day D20 (M8).' },
+  ],
+
+  // Simulation summary: what V6 covers, its limits, and what V6 r1 will add. Keep it at the level a PI reads.
+  sim: {
+    asOf: '2026-12-10',
+    note: 'V6 is still running, so this list changes. Simulation results are development evidence, not hardware results and not acceptance evidence.',
+    covers: [
+      { t: 'Full protocol: 107 steps in 8 parts', d: 'The whole BCA protocol is written as 107 steps and split into 8 parts that run under the same host software that will drive the real arm.' },
+      { t: 'Incubator doors and shelf access', d: 'Incubator access: the outer door and the inner door open and close, and the arm takes a plate from the shelf to the station outside.' },
+      { t: 'Pick, move and place, with checks', d: 'Plate handling: pick, move and place with a check before and after every step. In the imager loading trips the plate was placed within 0.6 mm of the target.' },
+      { t: 'Plate rocking', d: 'Plate rocking: pick, rock in hand, place back.' },
+      { t: 'Imager loading', d: 'Imager: the arm loads the plate into the imager nest.' },
+      { t: 'Flex door opening', d: 'Flex: the arm opens the Flex door. Closing it is being tested.' },
+      { t: '3 of 8 parts run end to end (9 Dec)', d: 'By 9 Dec, 3 of the 8 parts ran from start to finish without stopping. The remaining parts are being run one at a time.' },
+    ],
+    limits: [
+      { t: 'Simulation only', d: 'Simulation only. Nothing here is a result on real hardware.' },
+      { t: 'No continuous 107-step run yet', d: 'The 107 steps have not been run as one continuous run yet. The parts are run separately.' },
+      { t: 'One plate type only', d: 'Plate type: all transfers use one 48-well test plate. Six-well plates and lid-off handling are not shown.' },
+      { t: 'Some models are assumptions', d: 'Some models are declared assumptions, not measured: the Flex door physics, the imager nest adapter, and the state inside the closed incubator.' },
+      { t: 'Some checks pass conditionally', d: 'Some angle checks pass only with a small approved tolerance. These are marked as conditional and listed for V6 r1.' },
+      { t: 'Door-open time above the target', d: 'Incubator door-open time was measured far above the 1 minute target at default speeds (about 580 s, 25 Nov). No time budget is approved yet.' },
+      { t: 'No repeatability evidence', d: 'The simulator repeats exactly, so repeated runs do not show real-world repeatability.' },
+      { t: 'No liquid, cells or real images', d: 'No liquid, no cells, and no real camera images.' },
+    ],
+    r1: [
+      { t: 'Deferred steps (22 of 107)', d: 'The steps moved out of V6: the imager return trips and the last block of the protocol (about 22 of the 107 steps).' },
+      { t: 'Flex door closing', d: 'Closing the Flex door after a plate is placed: it needs one more camera view to confirm the lid. A fixed camera in front of the Flex door is being considered.' },
+      { t: 'Real calibration instead of tolerances', d: 'Replace the conditional passes with real calibration, so those checks pass without a tolerance.' },
+      { t: 'Second depth measurement at the shelf', d: 'A second depth measurement when picking from the shelf, to remove a rare false stop.' },
+      { t: 'One continuous 107-step run', d: 'One continuous run of all 107 steps.' },
+    ],
+  },
+
+  // Simulation videos (V6). These are development runs in simulation, not hardware and not acceptance evidence.
+  videos: {
+    s01: { file: 'media/v6_s01_doors_pick_move_place.mp4', poster: 'assets/img/poster_s01.jpg', length: '3 min 47 s', date: '2026-12-09',
+      title: 'Doors, then pick, move and place',
+      text: 'The outer door and the inner door open, then the arm takes a plate from the incubator shelf to a nest. Pick, move and place passed their concept checks. The run then stopped before the arm withdrew, because a re-observation had no measurement.',
+      relates: ['M10', 'M11'] },
+    s05: { file: 'media/v6_s05_rock_cycle.mp4', poster: 'assets/img/poster_s05.jpg', length: '3 min 14 s', date: '2026-12-09',
+      title: 'Rock cycle: pick, rock in hand, place back',
+      text: 'The arm picks the plate, rocks it and places it back. Pick, move, rock and place passed their concept checks. The run stopped at the next step on a stale gripper-status reading; the arm did not move and the plate was not disturbed.',
+      relates: ['M10'] },
+    s06c: { file: 'media/v6_s06c_plate_to_imager.mp4', poster: 'assets/img/poster_s06c.jpg', length: '3 min 44 s', date: '2026-12-10',
+      title: 'Plate from the nest to the imager',
+      text: 'The arm carries a plate from the nest outside the incubator to the imager nest and returns to park. The sequence completed. It is not counted as a pass, because some checks did not have enough evidence.',
+      relates: ['M12'] },
+  },
+
+  // Open items that need a decision or a confirmation.
+  openItems: [
+    { item: 'Purchase orders approved and sent', owner: 'PI / department', due: 'Day D5', note: 'Lead time counts from vendor acceptance, not from the request.' },
+    { item: 'Owner for every task', owner: 'Owner + PI', due: 'Day D5', note: 'Decision M2.4. Stage 1 has several tasks in the same week.' },
+    { item: 'PRD numbers: door angle, door-open time, placement tolerance, trial counts', owner: 'Owner + PI', due: 'Day D5', note: 'Set before any test, so that a result can be judged.' },
+    { item: 'Arm ship date', owner: 'Vendor / purchasing', due: 'Day D5', note: 'Sets day A1. Stage 2 starts when the arm has arrived and stage 1 is closed.' },
+    { item: 'Cell imager: model and how it is commanded', owner: 'To be assigned', due: 'Day D5', note: 'Decision M2.5. The device itself is needed by day A23.' },
+    { item: 'Safety (EHS) approval and incubator modification', owner: 'To be assigned', due: 'Before day D14', note: 'Needed before the AOD is installed on the incubator (M6.6) and before powered arm motion.' },
+    { item: 'Flex arrival date', owner: 'To be assigned', due: 'Before day A16', note: 'Flex programming starts on day A16 (M12.1).' },
+  ],
+
+  // Documents. Add a file to docs/ and a line here.
+  documents: [
+    { title: 'Timeline v9: three stages, twelve weeks', file: 'docs/BCA_Timeline_v9_12_weeks.html', kind: 'Plan', date: '2026-12-10',
+      note: 'Stage, milestone and task table in working days, with the done-when rule for every row.' },
+    { title: 'Q1 2027 handoff plan (v2)', file: 'docs/BCA_Q1_2027_Handoff_Plan_v2.pdf', kind: 'Plan', date: '2026-12-10',
+      note: 'Superseded by timeline v9. Gantt, task details with deliverables and acceptance criteria, software scope, conditions and risks. 8 pages.' },
+    { title: 'Concept animation (v12)', file: 'media/bca_concept_v12.mp4', kind: 'Video', date: '2026-12-10',
+      note: 'Concept overview of the eight stages of the BCA workflow. 4 min 04 s. Concept simulation, playback time is not process time.' },
+    { title: 'Workcell concept image', file: 'assets/img/workcell_concept.jpg', kind: 'Figure', date: '2026-11-12',
+      note: 'Concept rendering of the workcell layout. Illustration only, not the final layout.' },
+  ],
+};
