@@ -38,9 +38,12 @@ function build() {
     flex: [[81, 20, 0.4], [81, -45, 0.4], [81, -45, 7]],
     imager: [[75, 54, 0.4], [75, 125, 0.4], [10, 125, 0.4], [10, 125, 8]],
   };
-  const full = (id) => [...HOSTLEG, ...ROUTE[id]];
+  /* Claude -> MCP server -> host: its own cable, listed from the host end like the others */
+  const CLAUDE = [[142, 10, 8], [146, 10, 0.4], [146, 94, 0.4], [104, 94, 0.4], [104, 111, 0.4], [116, 117, 0.4], [128, 117, 0.4]];
+  const full = (id) => (id === 'claude' ? CLAUDE : [...HOSTLEG, ...ROUTE[id]]);
+  const IDS = ['claude', ...Object.keys(ROUTE)];
   const flat = (pts) => pts.filter((p) => p[2] < 1);
-  const cables = Object.keys(ROUTE).map((id) =>
+  const cables = IDS.map((id) =>
     `<g class="comm-cable" data-link="${id}"><path class="iso-line comm-wire" d="${poly(flat(full(id)))}"/><path class="iso-line comm-flow" data-flow d="${poly(flat(full(id)))}"/></g>`).join('');
   const trunk = `<path class="iso-line" data-tone="mid" d="${poly(HOSTLEG)}"/>`;
 
@@ -168,6 +171,32 @@ function build() {
     add('imager', B.x + B.w / 2, B.y + B.d / 2, o, 'imager');
   })();
 
+  /* MCP server: a small box between Claude and the host */
+  (() => {
+    const B = { x: 92, y: 100, w: 24, d: 22, r: 2 }, o = [];
+    o.push(`<path class="iso-halo" d="${k.haloOf(B, 0, 3, P)}"/>`);
+    o.push(slab(B, 0, 15, { tone: 'hi' }, 0.8));
+    o.push(L(k.planOutline(k.insetPlan(B, 3), 15, P), { tone: 'faint' }));
+    const fx = B.x + B.w;
+    o.push(L([5, 8, 11].map((z) => poly([[fx, 104, z], [fx, 114, z]])).join(''), { tone: 'lo' }));
+    o.push(D([[fx, 118, 11], [fx, 118, 7]].map(at), { size: 0.7, tone: 'hi', pulse: true }));
+    add('mcp', B.x + B.w / 2, B.y + B.d / 2, o, 'claude');
+  })();
+
+  /* Claude: the laptop where a person types the request */
+  (() => {
+    const B = { x: 128, y: 104, w: 34, d: 26, r: 2 }, o = [];
+    o.push(`<path class="iso-halo" d="${k.haloOf(B, 0, 2, P)}"/>`);
+    o.push(slab({ x: 128, y: 104, w: 3, d: 26, r: 0.8 }, 2, 23, { tone: 'hi', lit: true }, 0.4));
+    const sx = 131;
+    o.push(L(poly([[sx, 106.5, 5], [sx, 127.5, 5], [sx, 127.5, 23], [sx, 106.5, 23], [sx, 106.5, 5]]), { tone: 'mid' }));
+    o.push(`<g class="comm-screen">${[20, 16.5, 13, 9.5].map((z, i) => `<path class="iso-line" data-tone="hi" data-row="${i}" d="${poly([[sx, 109, z], [sx, 109 + [14, 9, 16, 6][i], z]])}"/>`).join('')}</g>`);
+    o.push(slab(B, 0, 2, { tone: 'mid', lit: true }, 0.3));
+    o.push(D(k.dotGrid(137, 108, 5, 6, 3.4, 2, P), { size: 0.4, tone: 'mid' }));
+    o.push(L(k.planOutline({ x: 154, y: 111, w: 6, d: 12, r: 1 }, 2, P), { tone: 'lo' }));
+    add('claude', B.x + B.w / 2, B.y + B.d / 2, o, 'claude');
+  })();
+
   /* network switch */
   (() => {
     const B = { x: 70, y: 20, w: 22, d: 34, r: 1.5 }, o = [];
@@ -202,7 +231,7 @@ function build() {
   /* ---------- labels ---------- */
   const LAB = [
     ['Incubator + AOD', [-118, 82, 152], 'aod'], ['Arm control box', [-165, -26, 42], 'arm'], ['Robot arm', [-30, -75, 116], 'arm'],
-    ['Camera', [-34, 14, 84], 'cam'], ['Opentrons Flex', [102, -95, 118], 'flex'], ['Cell imager', [-30, 109, 48], 'imager'], ['Host PC', [130, 20, 66], null],
+    ['Camera', [-34, 14, 84], 'cam'], ['Opentrons Flex', [102, -95, 118], 'flex'], ['Cell imager', [-30, 109, 48], 'imager'], ['Host PC', [130, -2, 66], null], ['MCP server', [88, 122, 30], 'claude'], ['Claude', [166, 108, 40], 'claude'],
   ];
   const labels = LAB.map(([t, p, link]) => { const [x, y] = at(p); return `<text class="comm-lab"${link ? ` data-link="${link}"` : ' data-host'} x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${t}</text>`; }).join('');
 
@@ -210,13 +239,13 @@ function build() {
   const svg = k.figureSvg({ width: W, height: H, label: 'Isometric drawing of the workcell: the host PC is wired to the AOD, the arm, the cameras, the Flex and the imager', body: [bench.join(''), cables, trunk, objs.map((o) => o.svg).join(''), labels, pulses] });
 
   box.innerHTML = k.plateHtml({
-    fig: 'Fig 1', title: 'One host, five links', hint: 'Click a device', readout: '',
+    fig: 'Fig 1', title: 'Claude, MCP server, host, devices', hint: 'Click a device', readout: '',
     body: `<div class="iso-stage comm-stage">${svg}</div>`,
   });
 
   /* ---------- tabs, detail, rule, notes ---------- */
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const ST = { vendor: ['Standard interface of the device', 'ok'], ours: ['We build this link', 'ours'], tbc: ['To be confirmed', 'tbc'] };
+  const ST = { vendor: ['Standard interface of the device', 'ok'], ours: ['We build this link', 'ours'], tbc: ['To be confirmed', 'tbc'], sim: ['In use with the simulation today', 'ok'] };
   document.getElementById('commIntro').textContent = C.intro;
   const tabs = document.getElementById('commTabs');
   tabs.innerHTML = C.links.map((l, i) => `<button type="button" class="chip comm-tab" role="tab" data-link="${l.id}"><span class="comm-num">${i + 1}</span>${esc(l.name)}</button>`).join('');
@@ -231,7 +260,7 @@ function build() {
 
   /* path of each link in screen space, for the travelling pulse */
   const PATHS = {};
-  Object.keys(ROUTE).forEach((id) => {
+  IDS.forEach((id) => {
     const pts = full(id).map(at), len = [0];
     for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     PATHS[id] = { pts, len, total: len[len.length - 1] };
@@ -256,18 +285,18 @@ function build() {
     tabs.querySelectorAll('button').forEach((b) => { const on = b.getAttribute('data-link') === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     const st = ST[l.status] || ST.tbc;
     detail.innerHTML = `<div class="comm-dh"><b>${esc(l.name)}</b><span class="comm-st ${st[1]}">${st[0]}</span></div>` +
-      `<dl><div><dt>Link</dt><dd>${esc(l.link)}</dd></div><div><dt>Host sends</dt><dd>${esc(l.sends)}</dd></div><div><dt>Device answers</dt><dd>${esc(l.answers)}</dd></div><div><dt>If it fails</dt><dd>${esc(l.fail)}</dd></div></dl>`;
+      `<dl><div><dt>Link</dt><dd>${esc(l.link)}</dd></div><div><dt>${esc((l.lab || [])[0] || 'Host sends')}</dt><dd>${esc(l.sends)}</dd></div><div><dt>${esc((l.lab || [])[1] || 'Device answers')}</dt><dd>${esc(l.answers)}</dd></div><div><dt>${esc((l.lab || [])[2] || 'If it fails')}</dt><dd>${esc(l.fail)}</dd></div></dl>`;
     draw();
   }
 
   function draw() {
     const l = C.links.find((x) => x.id === cur); if (!l) return;
     let t = clock % CYCLE, text, pos = null, back = false;
-    const fromDevice = l.id === 'cam';   /* cameras speak first: images flow to the host */
-    if (t < OUT) { const u = t / OUT, e = u * u * (3 - 2 * u); pos = pointAt(cur, fromDevice ? 1 - e : e); text = l.say[0]; back = fromDevice; }
+    const fromDevice = l.id === 'cam' || l.id === 'claude';   /* cameras and Claude speak first */
+    if (t < OUT) { const u = t / OUT, e = u * u * (3 - 2 * u); pos = pointAt(cur, fromDevice ? 1 - e : e); text = l.say[0]; back = l.id === 'cam'; }
     else if (t < OUT + HOLD) { text = l.say[0]; }
-    else if (t < OUT + HOLD + BACK) { const u = (t - OUT - HOLD) / BACK, e = u * u * (3 - 2 * u); if (!fromDevice) pos = pointAt(cur, 1 - e); text = l.say[1]; back = true; }
-    else { text = l.say[1] + ' → check passed'; }
+    else if (t < OUT + HOLD + BACK) { const u = (t - OUT - HOLD) / BACK, e = u * u * (3 - 2 * u); if (!fromDevice) pos = pointAt(cur, 1 - e); else if (l.id === 'claude') pos = pointAt(cur, e); text = l.say[1]; back = true; }
+    else { text = l.id === 'claude' ? l.say[1] : l.say[1] + ' → check passed'; }
     if (still.matches) { pos = null; text = l.say[0] + ' / ' + l.say[1]; }
     if (pos) { pulse.setAttribute('cx', pos[0].toFixed(1)); pulse.setAttribute('cy', pos[1].toFixed(1)); ring.setAttribute('cx', pos[0].toFixed(1)); ring.setAttribute('cy', pos[1].toFixed(1)); }
     pulse.style.opacity = pos ? 1 : 0; ring.style.opacity = pos ? 0.5 : 0;

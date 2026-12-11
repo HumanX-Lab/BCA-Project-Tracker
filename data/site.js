@@ -114,7 +114,7 @@ window.BCA_SITE = {
   // How the devices talk to each other (Software section). One entry per link from the host.
   // status: 'vendor' = standard interface of the purchased device; 'ours' = we build it; 'tbc' = to be confirmed.
   comm: {
-    intro: 'Devices never talk to each other directly. Every device has one link to the host, and the host is the only one that gives commands. This is what lets the host check each step before the next device moves.',
+    intro: 'A person can give the work in plain words to Claude. Claude asks the host through an MCP server, and the host is the only one that commands the devices. Devices never talk to each other directly: every device has one link to the host. This is what lets the host check each step before the next device moves.',
     rule: [
       { t: 'Command', d: 'The host sends one command with an identity number, for example "open the outer door".' },
       { t: 'Accepted', d: 'The device answers that it received the command and has started.' },
@@ -123,6 +123,12 @@ window.BCA_SITE = {
       { t: 'Check', d: 'The host runs the QC for that step. Only after a pass does it send the next command. On an error or a failed check it goes to HOLD.' },
     ],
     links: [
+      { id: 'claude', name: 'Claude and the MCP server', status: 'sim', lab: ['Claude asks', 'Host answers', 'Limits'],
+        link: 'A person types the request to Claude. Claude calls a fixed list of tools on the MCP server, and the MCP server passes each call to the host. The chain is: person, Claude, MCP server, host, devices.',
+        sends: 'Run a protocol or one task (for example "move plate 1 to the imager"), read the status, read the check record, stop.',
+        answers: 'Accepted or refused with the reason, progress, the result of every check, and HOLD with what needs a person.',
+        fail: 'Claude cannot command a device directly and cannot skip or change a check. The host refuses a request that is not allowed in the current state. If Claude or the MCP server stops, the host keeps the system in a safe state.',
+        say: ['You to Claude: "move plate 1 to the imager"', 'Host: accepted, task running, checks reported'] },
       { id: 'aod', name: 'AOD (outer-door actuator)', status: 'ours', link: 'Serial line over USB to the AOD microcontroller (planned)',
         sends: 'Open to an angle, hold, close, stop.', answers: 'Door angle from the encoder, moving / open / closed, fault.',
         fail: 'No answer or wrong angle: the arm is not allowed to enter the incubator.', say: ['Host: open the outer door', 'AOD: door open, angle measured'] },
@@ -140,6 +146,7 @@ window.BCA_SITE = {
         fail: 'No image or an invalid result: the biologist review is asked for; the protocol does not continue on its own.', say: ['Host: image the plate', 'Imager: images and confluence value'] },
     ],
     notes: [
+      { t: 'Why Claude goes through the host', d: 'Claude understands the request and chooses the task, but it does not drive motors. The host owns the protocol, the system state and every check, so the same safety rules apply whether a command comes from Claude, from a protocol file or from a person at the dashboard.' },
       { t: 'The incubator has no data link', d: 'Its outer door is moved by the AOD and its inner door by the arm. Door state comes from the AOD encoder and the cameras.' },
       { t: 'Same messages in simulation and on real devices', d: 'Each device has one adapter in the host with the same four actions: connect, command, status, error. The V6 simulation and the real devices use the same adapters, so a protocol tested in simulation runs unchanged on hardware.' },
       { t: 'What is still open', d: 'The exact cables, addresses and the imager interface are fixed in the device interface map during stage 1.' },
@@ -156,6 +163,8 @@ window.BCA_SITE = {
     { a: 'HOLD', f: 'Safe stop', d: 'The system stops in a safe state and waits for a person to decide.' },
     { a: 'Host', f: 'Host PC and its software', d: 'The one computer that reads the protocol, commands every device and checks every step.' },
     { a: 'Flex', f: 'Opentrons Flex', d: 'The liquid-handling robot that removes and adds liquid in the wells.' },
+    { a: 'MCP', f: 'Model Context Protocol', d: 'The standard way to give Claude a fixed list of tools. Our MCP server offers the host commands as tools.' },
+    { a: 'Claude', f: 'Claude (AI assistant)', d: 'The AI assistant a person talks to in plain words. It asks the host to run tasks and reports the results.' },
     { a: 'PRD', f: 'Product requirements document', d: 'The list of target numbers the system must reach, for example door angle and placement tolerance.' },
     { a: 'EHS', f: 'Environmental Health and Safety', d: 'The campus safety office that approves the safety plan and the incubator modification.' },
     { a: 'BOM', f: 'Bill of materials', d: 'The list of parts to buy or build.' },
