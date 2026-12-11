@@ -6,8 +6,8 @@
 <title>BCA Project Tracker</title>
 <meta name="description" content="Plan, timeline, parts, milestones, simulation videos and documents for the BCA workcell.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/vendor/anatomy/iso.css?v=20261210m">
-<link rel="stylesheet" href="assets/css/style.css?v=20261210m">
+<link rel="stylesheet" href="assets/vendor/anatomy/iso.css?v=20261210n">
+<link rel="stylesheet" href="assets/css/style.css?v=20261210n">
 </head>
 <body>
 <header class="top">
@@ -56,12 +56,17 @@
   </div>
   <div class="strip" id="msStrip"></div>
   <div class="st-tiles" id="stTiles"></div>
+  <details class="vgrp fold" id="foldStatus">
+    <summary><span class="vgrp-t"><b>Details</b><span class="vgrp-n" id="foldStatusN"></span><span class="vgrp-d">Latest updates, items behind the plan, blocked or at risk, and partially done.</span></span></summary>
+    <div class="fold-in">
   <div class="st-cols">
     <div><h3 class="sub-h">Latest updates</h3><div id="updates"></div></div>
     <div><h3 class="sub-h">Behind the plan</h3><div id="behindList"></div>
       <h3 class="sub-h">Blocked and at risk</h3><div id="blockedList"></div>
       <h3 class="sub-h">Partially done</h3><div id="partialList"></div></div>
   </div>
+    </div>
+  </details>
 </section>
 
 <section id="goal" class="wrap block" style="padding-top:0">
@@ -100,8 +105,13 @@
       <h2>Milestones</h2>
       <p>What each milestone looks like when it is reached, in the order they are reached. A simulation preview is linked where one exists.</p>
     </div>
+    <details class="vgrp fold" id="foldMs">
+      <summary><span class="vgrp-t"><b>All milestones</b><span class="vgrp-n" id="foldMsN"></span><span class="vgrp-d">One card per milestone: what it looks like when reached, its day and its status.</span></span></summary>
+      <div class="fold-in">
     <div class="xall"><button type="button" class="chip" data-all="1">Expand all</button><button type="button" class="chip" data-all="0">Collapse all</button></div>
     <div class="ms-grid" id="msGrid"></div>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -110,6 +120,9 @@
     <h2>Workcell and parts</h2>
     <p>The parts of the BCA workcell, what each one does and where it stands. Select a part on the image or in the list.</p>
   </div>
+  <details class="vgrp fold" id="foldParts">
+    <summary><span class="vgrp-t"><b>Parts of the workcell</b><span class="vgrp-n" id="foldPartsN"></span><span class="vgrp-d">Concept image with selectable parts: what each part does and where it stands.</span></span></summary>
+    <div class="fold-in">
   <div class="cell">
     <div class="cell-fig">
       <div class="spots" id="spots">
@@ -119,10 +132,15 @@
     </div>
     <ul class="parts" id="partsList"></ul>
   </div>
+    </div>
+  </details>
 
+  <details class="vgrp fold" id="foldRoute">
+    <summary><span class="vgrp-t"><b>How one plate moves through the workcell</b><span class="vgrp-n">Video, 4 min</span><span class="vgrp-d">Concept animation in eight chapters, from preparing the run to reviewing the records.</span></span></summary>
+    <div class="fold-in">
   <div class="route">
     <div class="route-head">
-      <h3>How one plate moves through the workcell</h3>
+      <h3>Chapters</h3>
       <button type="button" id="conceptToggle" class="btn">Pause</button>
     </div>
     <div class="concept">
@@ -140,6 +158,8 @@
     </div>
     <p class="fine">Concept animation (v12), 4 min 04 s, no sound. Selected operations are shown and playback time is not process time. Interfaces and biological methods remain to be qualified.</p>
   </div>
+    </div>
+  </details>
 </section>
 
 <section id="simulation" class="band">
@@ -148,8 +168,12 @@
       <h2>Simulation</h2>
       <p>Recorded in simulation with the same software stack that will drive the real arm. The status below is for V6, the integrated protocol. The videos are simulation only: they are not hardware results and not acceptance evidence.</p>
     </div>
-    <div class="xall"><button type="button" class="chip" data-all="1">Expand all</button><button type="button" class="chip" data-all="0">Collapse all</button></div>
-    <div class="sim-cols" id="simCols"></div>
+    <details class="vgrp fold" id="foldSim">
+      <summary><span class="vgrp-t"><b>V6 status</b><span class="vgrp-n">3 lists</span><span class="vgrp-d">What V6 covers now, current limitations and gaps, and what is planned for V6 r1.</span></span></summary>
+      <div class="fold-in">
+      <div class="sim-cols" id="simCols"></div>
+      </div>
+    </details>
     <div id="vidGroups"></div>
   </div>
 </section>
@@ -159,7 +183,6 @@
     <h2>What the software does</h2>
     <p>The software is the control brain of the workcell: it reads the protocol, commands each device, checks the result of every step and stops safely when something is wrong.</p>
   </div>
-  <div class="xall"><button type="button" class="chip" data-all="1">Expand all</button><button type="button" class="chip" data-all="0">Collapse all</button></div>
   <div class="sw-grid" id="swGrid"></div>
   <details class="vgrp comm" id="comm">
     <summary><span class="vgrp-t"><b>How the devices talk to each other</b><span class="vgrp-n">Claude, MCP server, host, 5 devices</span><span class="vgrp-d">Who commands whom, over which link, and the commands a person can give through Claude. Animated figure inside.</span></span></summary>
@@ -183,6 +206,12 @@
     <p>Current documents for review.</p>
   </div>
   <ul class="docs" id="docs"></ul>
+  <details class="vgrp fold" id="foldDocs">
+    <summary><span class="vgrp-t"><b>More documents</b><span class="vgrp-n" id="foldDocsN"></span><span class="vgrp-d">Plans, timeline files and earlier versions.</span></span></summary>
+    <div class="fold-in">
+    <ul class="docs" id="docsMore"></ul>
+    </div>
+  </details>
 </section>
 <section id="ask" class="band">
   <div class="wrap ask-box">
@@ -208,10 +237,10 @@
   </div>
 </footer>
 
-<script src="data/plan.js?v=20261210m"></script>
-<script src="data/timeline.js?v=20261210m"></script>
-<script src="data/site.js?v=20261210m"></script>
-<script src="assets/js/app.js?v=20261210m"></script>
-<script type="module" src="assets/js/comm-figure.mjs?v=20261210m"></script>
+<script src="data/plan.js?v=20261210n"></script>
+<script src="data/timeline.js?v=20261210n"></script>
+<script src="data/site.js?v=20261210n"></script>
+<script src="assets/js/app.js?v=20261210n"></script>
+<script type="module" src="assets/js/comm-figure.mjs?v=20261210n"></script>
 </body>
 </html>

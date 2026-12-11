@@ -128,7 +128,7 @@
 
   /* ---------- timeline table ---------- */
   var open = {}, showDone = false;
-  T.stages.forEach(function (g) { open['S' + g.id] = true; g.subs.forEach(function (u) { if (u.id) open['S' + u.id] = true; }); });
+  /* start compact: stages only. The buttons above the table and a click on a row open more. */
   function cells(it, color, mode) {
     return T.blocks.map(function (b) {
       if (b.gap) return '<td class="w gap"></td>';
@@ -283,13 +283,14 @@
   }).join('');
   /* a link to one video (for example from a milestone card) opens its group first */
   function openVid() {
-    var m = /^#vid-/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    var m = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (!m) return;
-    var d = m.closest('details.vgrp'); if (d && !d.open) d.open = true;
-    m.scrollIntoView({ block: 'center' });
+    var was = false;
+    for (var d = m.parentNode && m.parentNode.closest('details'); d; d = d.parentNode.closest('details')) { if (!d.open) { d.open = true; was = true; } }
+    if (was || /^#vid-/.test(location.hash)) m.scrollIntoView({ block: /^#(vid|ms)-/.test(location.hash) ? 'center' : 'start' });
   }
   window.addEventListener('hashchange', openVid);
-  document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#vid-"]'); if (a) setTimeout(openVid, 0); });
+  document.addEventListener('click', function (e) { var a = e.target.closest('a[href^="#"]'); if (a && !a.hasAttribute('data-m')) setTimeout(openVid, 0); });
   openVid();
 
   /* ---------- software ---------- */
@@ -310,9 +311,22 @@
   }).join('');
 
   /* ---------- documents ---------- */
-  $('docs').innerHTML = S.documents.map(function (d) {
+  var DOCTOP = 3;
+  var docLi = function (d) {
     return '<li><a href="' + d.file + '" target="_blank" rel="noopener"><span class="kind">' + esc(d.kind) + '</span><span><b>' + esc(d.title) + '</b><span class="n">' + esc(d.note) + '</span></span><span class="d">' + fmt(d.date, true) + '</span></a></li>';
-  }).join('');
+  };
+  $('docs').innerHTML = S.documents.slice(0, DOCTOP).map(docLi).join('');
+  $('docsMore').innerHTML = S.documents.slice(DOCTOP).map(docLi).join('');
+  if (S.documents.length > DOCTOP) $('foldDocsN').textContent = (S.documents.length - DOCTOP) + ' more'; else $('foldDocs').hidden = true;
+  /* counts on the folded blocks */
+  (function () {
+    var n = function (id) { var e = $(id); return e ? e.children.length : 0; };
+    $('foldMsN').textContent = n('msGrid') + ' milestones';
+    $('foldPartsN').textContent = n('partsList') + ' parts';
+    var b = n('behindList') + n('blockedList') + n('partialList');
+    $('foldStatusN').textContent = n('updates') + (n('updates') === 1 ? ' update, ' : ' updates, ') + b + (b === 1 ? ' open item' : ' open items');
+  })();
+
 
   $('footLine').textContent = 'BCA workcell project tracker · timeline ' + T.version + ' (' + fmt(T.issued, true) + ') · page data updated ' + fmt(S.updated, true);
 

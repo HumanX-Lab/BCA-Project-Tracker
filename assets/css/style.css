@@ -14,7 +14,7 @@ h3{font-size:17px}
 p{margin:0}
 a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
-.block{padding-top:64px;padding-bottom:64px}
+.block{padding-top:44px;padding-bottom:44px}
 .band{background:var(--bg);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .head{max-width:780px;margin-bottom:24px}
 .head p{color:var(--ink2);margin-top:8px}
@@ -434,3 +434,11 @@ abbr[title]{text-decoration:underline dotted;text-decoration-color:currentColor;
 .comm-cmd code{font:12.5px ui-monospace,Menlo,monospace;background:#eef2f6;border-radius:5px;padding:2px 6px;color:var(--ink);white-space:nowrap}
 .comm-cmd ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink2)}
 .comm-cmd li{padding:2px 0}
+
+/* folded blocks: the page stays short, details open on a click */
+.fold{margin-top:14px}
+.fold>summary{padding:14px 16px}
+.fold-in{padding:4px 16px 18px}
+.fold-in>.st-cols,.fold-in>.cell,.fold-in>.route,.fold-in>.sim-cols,.fold-in>.ms-grid,.fold-in>.docs{margin-top:0}
+.band .fold{background:#fff}
+.docs+.fold{margin-top:12px}
