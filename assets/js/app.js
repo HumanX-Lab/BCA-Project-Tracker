@@ -266,11 +266,20 @@
   }).join('') + '<p class="sim-asof">Status as of ' + fmt(SIM.asOf, true) + '. ' + esc(SIM.note) + '</p>';
 
   /* ---------- videos ---------- */
-  $('vidGrid').innerHTML = Object.keys(S.videos).map(function (k) {
-    var v = S.videos[k];
-    return '<article class="vid" id="vid-' + k + '"><video controls preload="none" playsinline poster="' + v.poster + '"><source src="' + v.file + '" type="video/mp4"></video>' +
-      '<div class="vid-b"><div class="vid-meta"><span class="tag">Simulation, development run</span>' + v.relates.map(function (r) { return '<a class="tag sc" href="#ms-' + r + '" style="text-decoration:none">' + r + '</a>'; }).join('') + '<span>' + v.length + ' · ' + fmt(v.date, true) + '</span></div>' +
-      '<details><summary><h3>' + esc(v.title) + '</h3></summary><p>' + esc(v.text) + '</p></details></div></article>';
+  var VG = [
+    ['ideal', 'Workflow walkthrough', 'Simulation, concept walkthrough', 'The whole culture and passage cycle in the ideal case, without QC.'],
+    ['qc', 'QC reports: pick, move, place and inner door', 'Simulation, QC report', 'How the host checks each action, and what it does when a check fails.'],
+    ['v6', 'V6 integrated protocol runs', 'Simulation, development run', 'Segments of the full protocol on the V6 simulation.']
+  ];
+  $('vidGroups').innerHTML = VG.map(function (g) {
+    var ks = Object.keys(S.videos).filter(function (k) { return (S.videos[k].group || 'v6') === g[0]; });
+    if (!ks.length) return '';
+    return '<h3 class="sub-h">' + esc(g[1]) + ' <span class="sub-n">' + ks.length + (ks.length > 1 ? ' videos' : ' video') + '</span></h3><p class="sub-p">' + esc(g[3]) + '</p><div class="vid-grid">' + ks.map(function (k) {
+      var v = S.videos[k];
+      return '<article class="vid" id="vid-' + k + '"><video controls preload="none" playsinline poster="' + v.poster + '"><source src="' + v.file + '" type="video/mp4"></video>' +
+        '<div class="vid-b"><div class="vid-meta"><span class="tag">' + g[2] + '</span>' + v.relates.map(function (r) { return '<a class="tag sc" href="#ms-' + r + '" style="text-decoration:none">' + r + '</a>'; }).join('') + '<span>' + v.length + ' · ' + fmt(v.date, true) + '</span></div>' +
+        '<details><summary><h3>' + esc(v.title) + '</h3></summary><p>' + esc(v.text) + '</p></details></div></article>';
+    }).join('') + '</div>';
   }).join('');
 
   /* ---------- software ---------- */
