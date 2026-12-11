@@ -148,6 +148,8 @@ window.BCA_SITE = {
 
   // Documents. Add a file to docs/ and a line here.
   documents: [
+    { title: 'HEK293T culture and passaging protocol (v1.0)', file: 'docs/BCA_HEK293T_Culture_and_Passaging_Protocol_v1.pdf', kind: 'Protocol', date: '2026-11-05',
+      note: 'The biology protocol the workcell follows: seed, incubate, review confluence, passage, count and reseed HEK293T cells in a 48-well plate. Review version, not a validated SOP. 4 pages.' },
     { title: 'Timeline v9: three stages, twelve weeks', file: 'docs/BCA_Timeline_v9_12_weeks.html', kind: 'Plan', date: '2026-12-10',
       note: 'Stage, milestone and task table in working days, with the done-when rule for every row.' },
     { title: 'Q1 2027 handoff plan (v2)', file: 'docs/BCA_Q1_2027_Handoff_Plan_v2.pdf', kind: 'Plan', date: '2026-12-10',
